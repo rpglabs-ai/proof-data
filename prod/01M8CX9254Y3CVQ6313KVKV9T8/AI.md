@@ -29,7 +29,7 @@ TOPLOAD 탑팩 운영 회차(판매 종료, 300칸)의 공개 증명 자료입�
    ```
    ZIP을 못 받으면 손님에게 위 전체 묶음 ZIP을 받아 대화에 첨부해 달라고 요청한다.
 3. 마지막 줄 `RESULT ...`와 줄마다의 `PASS/FAIL/MISSING/PENDING`을 그대로 옮긴다.
-4. 칸 질문이면 Z= 줄을 칸 묶음 ZIP(`topload-proof-01M8CX9254Y3CVQ6313KVKV9T8-slot7.zip`)으로 바꿔 2~3을 다시 하고 `assignment.slot` 줄을 본다. 전체 묶음 ZIP에는 칸 확인이 없다.
+4. 칸 질문(N번 칸)은 그 칸의 ZIP으로 2~3을 다시 하고 `assignment.slot` 줄에 N번이 나오는지 본다. 전체 묶음 ZIP에는 칸 확인이 없다. 위 표에 N번 칸 묶음 ZIP이 있으면 Z= 줄을 그 파일(`topload-proof-01M8CX9254Y3CVQ6313KVKV9T8-slotN.zip`)로 바꾼다. 없으면 https://topload.fun/api/oripa-proof-bundle/01M8CX9254Y3CVQ6313KVKV9T8?slot=N (N을 칸 번호로)을 받아 쓴다. 이 파일 이름은 `topload-proof-01M8CX9254Y3CVQ6313KVKV9T8.zip`이다.
 
 ## 질문과 검사 항목
 | 질문 | 볼 줄 |
