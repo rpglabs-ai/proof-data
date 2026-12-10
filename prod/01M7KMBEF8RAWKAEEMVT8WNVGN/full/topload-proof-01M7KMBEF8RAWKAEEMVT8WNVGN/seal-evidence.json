@@ -1,0 +1,34 @@
+{
+  "finalize_receipt": "/v1/oripa-rounds/01M7KMBEF8RAWKAEEMVT8WNVGN/finalize-receipt",
+  "round_checkpoint": {
+    "source": "round.json blind.log_checkpoint",
+    "tree_size": 409,
+    "timestamp_kind": "sigstore-tsa-v1",
+    "timestamp_token": "round-checkpoint-tsa.der"
+  },
+  "finalized": {
+    "log_seq": 408,
+    "entry": "/v1/oripa-blind-log/entries?from=408&limit=1",
+    "inclusion_proof": "/v1/oripa-blind-log/entries/408/proof?tree_size=409"
+  },
+  "precommit_manifest": {
+    "log_seq": 324,
+    "entry": "/v1/oripa-blind-log/entries?from=324&limit=1",
+    "first_checkpoint": "/v1/oripa-blind-log/entries/324/checkpoint",
+    "inclusion_proof": "/v1/oripa-blind-log/entries/324/proof?tree_size=326",
+    "round_inclusion_proof": "/v1/oripa-blind-log/entries/324/proof?tree_size=409",
+    "consistency_to_round": "/v1/oripa-blind-log/consistency?from=326&to=409",
+    "timestamp_kind": "sigstore-tsa-v1",
+    "timestamp_token": "precommit-checkpoint-tsa.der"
+  },
+  "sale_start": {
+    "open_time_unix_ms": 1795075200000,
+    "source": "round.json pre_manifest openTimeUnixMs (round.precommit.manifest manifest)"
+  },
+  "drand": {
+    "quicknet_round": 34090572
+  },
+  "requested_slot": null,
+  "tsa_certificate_chain": "sigstore-tsa-chain.pem",
+  "rekor": "anchors.json"
+}
