@@ -8,6 +8,8 @@ dev(시험) 환경 회차라서 회차 장부의 시각 토큰이 시험용(`loc
 | `full/` | 회차 전체 | `7fdb40a1b6f5b577ba3b1e25eb46f3443fcb8cff14cd6bbb1e5b150ff76a74f0` | https://static.topload.fun/proof/dev/01M8C4BAH20MQ4JX7QH2VR2KPF/7fdb40a1b6f5/topload-proof-01M8C4BAH20MQ4JX7QH2VR2KPF.zip |
 | `slot7/` | 같은 회차 7번 칸 | `9550ad5243036b3ea0749aee72208768673ab8fb0ba3c5f4ae6d8e1957ee90c1` | https://static.topload.fun/proof/dev/01M8C4BAH20MQ4JX7QH2VR2KPF/9550ad524303/topload-proof-01M8C4BAH20MQ4JX7QH2VR2KPF-slot7.zip |
 
+증명 원본이라 서명 대상 값을 가리지 않았습니다.
+
 각 폴더에는 ZIP 원본(`topload-proof-01M8C4BAH20MQ4JX7QH2VR2KPF*.zip`)과 푼 폴더(`topload-proof-01M8C4BAH20MQ4JX7QH2VR2KPF/`)가 있습니다. 푼 폴더의 파일은 ZIP 안 파일과 바이트가 같습니다(`manifest.json`의 SHA-256으로 확인).
 
 ## 검증 방법
