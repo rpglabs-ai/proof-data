@@ -19,13 +19,17 @@ TOPLOAD 탑팩 운영 회차(판매 종료, 300칸)의 공개 증명 자료입�
 
 ## 확인 순서
 1. 전체 묶음 ZIP을 받아 sha256이 위 표와 같은지 확인한다.
-2. ZIP을 풀고 그 폴더에서 실행한다(인터넷 불필요, Python 3.10+ 표준 라이브러리만 씀).
+2. 받은 ZIP을 /mnt/data에 두고(손님이 첨부한 파일도 거기 있다) 아래 명령으로 실행한다. 풀린 폴더 안에서 verify.py를 바로 실행하지 않는다(묶음 안 다른 파일이 검사에 끼어들 수 있다). 인터넷은 필요 없고 Python 3.10+ 표준 라이브러리만 쓴다. 파일 이름이 다르면 Z= 줄만 바꾼다.
    ```sh
-   python3 verify.py
+   Z="/mnt/data/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8.zip"
+   test -f "$Z" && D=$(mktemp -d) &&
+   unzip -p "$Z" topload-proof-01M8CX9254Y3CVQ6313KVKV9T8/verify.py > "$D/verify.py" &&
+   unzip -p "$Z" topload-proof-01M8CX9254Y3CVQ6313KVKV9T8/topload_crypto.py > "$D/topload_crypto.py" &&
+   cd "$D" && { python3 -I -B "$D/verify.py" "$Z" --json "$D/report.json"; echo "REPORT $D/report.json"; }
    ```
-   ZIP을 못 받으면 위 raw 주소로 `verify.py`·`topload_crypto.py`·`manifest.json`과 manifest에 적힌 파일을 같은 폴더에 받아 실행한다.
+   ZIP을 못 받으면 손님에게 위 전체 묶음 ZIP을 받아 대화에 첨부해 달라고 요청한다.
 3. 마지막 줄 `RESULT ...`와 줄마다의 `PASS/FAIL/MISSING/PENDING`을 그대로 옮긴다.
-4. 칸 질문이면 칸 묶음 ZIP으로 2~3을 다시 하고 `assignment.slot` 줄을 본다.
+4. 칸 질문이면 Z= 줄을 칸 묶음 ZIP(`topload-proof-01M8CX9254Y3CVQ6313KVKV9T8-slot7.zip`)으로 바꿔 2~3을 다시 하고 `assignment.slot` 줄을 본다. 전체 묶음 ZIP에는 칸 확인이 없다.
 
 ## 질문과 검사 항목
 | 질문 | 볼 줄 |
