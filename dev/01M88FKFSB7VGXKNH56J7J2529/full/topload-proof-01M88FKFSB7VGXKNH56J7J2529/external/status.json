@@ -1,0 +1,38 @@
+{
+  "schema": "topload-proof-external/v1",
+  "fetched_at": "2026-12-10T09:29:00.424Z",
+  "items": [
+    {
+      "file": "external/drand-info.json",
+      "source_url": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+      "status": "present",
+      "reason": null,
+      "http_status": 200,
+      "sha256": "3e690bc527c8a4e78232bc06b5a3cff057c51c68f51b208a1a21b2abd6d6b194"
+    },
+    {
+      "file": "external/drand-beacon.json",
+      "source_url": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34289630",
+      "status": "present",
+      "reason": null,
+      "http_status": 200,
+      "sha256": "6e6ae633c569cc877ff84adf362c2122fc2c88d52166c120e43cbd61a3c381fa"
+    },
+    {
+      "file": "external/rekor-precommit.json",
+      "source_url": "https://rekor.sigstore.dev/api/v1/log/entries?logIndex=4119650696",
+      "status": "present",
+      "reason": null,
+      "http_status": 200,
+      "sha256": "80d5c045670a21248446fb1b51bc1c1e92175db09a75538eca74cb896d3541d4"
+    },
+    {
+      "file": "external/rekor-finalized.json",
+      "source_url": "https://rekor.sigstore.dev/api/v1/log/entries?logIndex=4119650696",
+      "status": "present",
+      "reason": null,
+      "http_status": 200,
+      "sha256": "b78d5f37e242f386eea5a0c62a47f7ecb752d1e8419d0d48c04b0d9c91425efd"
+    }
+  ]
+}

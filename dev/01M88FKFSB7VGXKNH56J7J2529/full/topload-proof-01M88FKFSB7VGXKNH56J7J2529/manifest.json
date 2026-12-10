@@ -1,0 +1,81 @@
+{
+  "schema": "topload-proof-manifest/v1",
+  "release_id": "01M88FKFSB7VGXKNH56J7J2529",
+  "files": [
+    {
+      "path": "round.json",
+      "sha256": "26d48d25779fa54fd5963799c7d4523bb137e2f1eb07c600120a8c3c8fd25d08",
+      "size": 115666
+    },
+    {
+      "path": "api.json",
+      "sha256": "42d6f0f53b0e90742c02a49cacef116a089b7fcb1d96dad7adbf6db7816300ea",
+      "size": 27383627
+    },
+    {
+      "path": "anchors.json",
+      "sha256": "8c6c869e1ecf2d77a6a44e7a04686a8420fecd7ebab8def741c5cf056c6c9d4d",
+      "size": 10339
+    },
+    {
+      "path": "log-state-15748.json",
+      "sha256": "8085196b4763c5ae37ddac3ca35a8f4e4edb305750a317715fcc39d51e5b7c0e",
+      "size": 1358
+    },
+    {
+      "path": "external/drand-info.json",
+      "sha256": "3e690bc527c8a4e78232bc06b5a3cff057c51c68f51b208a1a21b2abd6d6b194",
+      "size": 472
+    },
+    {
+      "path": "external/drand-beacon.json",
+      "sha256": "6e6ae633c569cc877ff84adf362c2122fc2c88d52166c120e43cbd61a3c381fa",
+      "size": 209
+    },
+    {
+      "path": "external/rekor-precommit.json",
+      "sha256": "80d5c045670a21248446fb1b51bc1c1e92175db09a75538eca74cb896d3541d4",
+      "size": 3644
+    },
+    {
+      "path": "external/rekor-finalized.json",
+      "sha256": "b78d5f37e242f386eea5a0c62a47f7ecb752d1e8419d0d48c04b0d9c91425efd",
+      "size": 3644
+    },
+    {
+      "path": "external/status.json",
+      "sha256": "182ab0e595630c8a7bb6e9b4f9b9e96880138f9ee728004d98f4e67cb9b4763e",
+      "size": 1385
+    },
+    {
+      "path": "seal-evidence.json",
+      "sha256": "c58ebef46cc79cdc7a092b40ab97b55d7a88550ecb8cc799ce7551ca93d09e25",
+      "size": 1248
+    },
+    {
+      "path": "verify.py",
+      "sha256": "abcf277e417975a393228935940cfc807193f02d391219912a0af8983c0f8590",
+      "size": 47844
+    },
+    {
+      "path": "topload_crypto.py",
+      "sha256": "d405b2a3fdbba34f7ac298260962251584f6ec60dcdae5aeecacc9965f79d3c6",
+      "size": 41017
+    },
+    {
+      "path": "VERIFY.md",
+      "sha256": "beb90488ad95bb57d966205ff5f039b896461800a063b8a5c2fc0dfe37c6a2f7",
+      "size": 9068
+    },
+    {
+      "path": "trust-sources.json",
+      "sha256": "680c65acf54fb902b905cb7d30e7b46f9fc12f515f86d6731434db56181e9c57",
+      "size": 2467
+    },
+    {
+      "path": "trust/sigstore-trusted_root.json",
+      "sha256": "6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66",
+      "size": 6787
+    }
+  ]
+}
