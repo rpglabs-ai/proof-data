@@ -1,0 +1,35 @@
+{
+  "source": "round.json",
+  "log_public_key": "OcB7urE5g_pGBdDC1sd85M8_oc-PAjvF3RLRmqPO8d4",
+  "checkpoint": {
+    "checkpoint": {
+      "environment": "local",
+      "issued_at_unix_ms": 1796340904909,
+      "log_key_id": "4ed68597f3900f2a",
+      "origin": "topload-oripa-blind-local",
+      "protocol": "topload/oripa/v2",
+      "root_hash": "89265723c980e581ba607ddc0118a15df55bcc2d21c377e748c071619f6bcb60",
+      "tree_size": 16782
+    },
+    "signature": "LEWN0Z3hJ4UJvMGS9pyCk15YYVRTZw3nJYE_EVsD2aB3Jg7hNFn6HAhSRSCKPXt9TxaXGyG_ukasV0WxgNp3Dg",
+    "timestamp": {
+      "kind": "local-sim-tsa-v1",
+      "value": "eyJib2R5Ijp7ImFjY3VyYWN5X3NlY29uZHMiOjEsImdlbl90aW1lX3VuaXgiOjE3OTYzNDA5MDQsImltcHJpbnQiOiI3OGU1ZWIxYTI4MGFjNzI0ZmQxOGQzYTEyNmI3ZWFhMDRmNzQ0ODVmZGM4MDBlMTNiNzVmNWVlNDY3MGUzMzZkIn0sInNpZ25hdHVyZSI6Ik5tdTN3RGFINVBmeUFSc2djYXI4QnQ4THA5Z1ZrQ0hfbVltaU4wRW16RGRraGhVekxjZGw4TUpvNGZObkE0OXlteU5aSGhtYkE0bzdCbjV4aDJKd0F3In0"
+    },
+    "witness_cosignatures": [
+      {
+        "signature": "XY2GUYQjYoWA3sOJORoIcV8utmM3_CZnnQMR93pvct3bAZj5FWbhJkqXvWLdr-B-9iypX8PRRyvwngTxU7rjBA",
+        "witness_id": "dev-witness"
+      }
+    ]
+  },
+  "witnesses": {
+    "members": [
+      {
+        "witness_id": "dev-witness",
+        "public_key": "c02ef48d699460569497952b090b524e81f35ca3fc1da13f4086a47a68474158"
+      }
+    ],
+    "threshold": 1
+  }
+}
