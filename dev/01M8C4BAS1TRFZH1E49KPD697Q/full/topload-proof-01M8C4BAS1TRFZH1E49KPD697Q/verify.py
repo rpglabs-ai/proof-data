@@ -40,33 +40,6 @@ PIN_REKOR_KEY_DER = base64.b64decode(
 PIN_REKOR_LOG_ID = "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d"
 PIN_TSA_LEAF_SHA256 = "85f927bc07ab62cac3b44356c10efc81b2c6883fda7ab9e6d870d9d13acd05b7"
 PIN_TSA_ROOT_SHA256 = "2aca8fea5d3ce48b01cc77076293c280e6c23ffe44034757ee7833ca9f45d633"
-PIN_NITRO_ROOT_SHA256 = "641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b"
-PIN_NITRO_PCRS = [
-    {
-        "environment": "production",
-        "kind": "aws-nitro",
-        "eif_commit": "ccac08041",
-        "pcr0": "a0bf7de4a31ce5c2ca78f3b24e57c633b3e726688b4edc841cec1519191289aead9546ec6ea06158e88cf6995fa3f213",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "2f457a9a59b1c30192c2d53cb5a9f0f39475d75286a33cc92b98850f44a6637abb63dc4ad73840b18f6991030310073e",
-    },
-    {
-        "environment": "local",
-        "kind": "aws-nitro-sandbox",
-        "eif_commit": "09d517984",
-        "pcr0": "cb2a3c352ead5f648e61842cb808978457f9d3198d6ddf788f0eb7d695f7366d24aec915c8f168a0dea570e590c9182b",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "aeb364d40c91098087b083a641974f877cef5a57883b46be16a9b560ce05251f6558959e61f3baa238c7e4e9bc4bc2fb",
-    },
-    {
-        "environment": "local",
-        "kind": "aws-nitro-sandbox",
-        "eif_commit": "8176d3ba8",
-        "pcr0": "3bf1dac8c4879af06fd41952e307cb12855a192f274c417592e4ce586d646afebae64dd94bd3d570743c311bd5391624",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "94fc3db66bc644310b00249d96af0716f887d4a2e564d3739f03decf10d2facf6b5631ec4988b0bca5dfc52c676ac6cd",
-    },
-]
 PRECOMMIT_TIME_REQUIRED_FROM_ROUND = 34494889
 PROTOCOL = b"topload/oripa/v2"
 
@@ -301,7 +274,7 @@ def run_check(report, check_id, fn):
         fn()
     except Absent as error:
         report.add(check_id, MISSING, str(error))
-    except (Bad, tc.TimestampError, KeyError, TypeError, ValueError, IndexError, AttributeError) as error:
+    except (Bad, tc.TimestampError, KeyError, TypeError, ValueError, IndexError) as error:
         report.add(check_id, FAIL, f"{type(error).__name__}: {error}")
 
 
@@ -382,15 +355,9 @@ def check_trust(report, bundle, context):
             and quick["scheme"] == PIN_DRAND["schemeID"] and sig["trusted_root_sha256"] == PIN_TRUSTED_ROOT_SHA256
             and sig["rekor"]["log_id_sha256_of_public_key"] == PIN_REKOR_LOG_ID
             and sig["tsa"]["root_certificate_sha256"] == PIN_TSA_ROOT_SHA256 and sig["tsa"]["leaf_certificate_sha256"] == PIN_TSA_LEAF_SHA256
-            and ("aws_nitro" not in sources or (sources["aws_nitro"]["root_certificate_sha256"] == PIN_NITRO_ROOT_SHA256
-                                               and sources["aws_nitro"]["pcrs"] == PIN_NITRO_PCRS))
         )
         if not same:
             raise Bad("trust-sources.json이 검증기 고정값과 다르다")
-        if "aws_nitro" in sources:
-            facts["aws_nitro_root_sha256"] = PIN_NITRO_ROOT_SHA256
-        else:
-            report.add("trust.enclave_sources", NOTE, "trust-sources.json에 aws_nitro 항목이 없다(이전 형식). 금고 루트와 측정값은 검증기에 고정한 값으로만 본다")
     else:
         report.add("trust.sources", MISSING, "trust-sources.json이 없다(이전 형식)")
     report.add("trust.pins", PASS, "묶음의 신뢰 자료가 검증기 고정값과 같다. 이 고정값 자체는 공식 출처(VERIFY.md·trust-sources.json)와 따로 대조해야 독립 신뢰가 된다", **facts)
@@ -398,12 +365,12 @@ def check_trust(report, bundle, context):
 
 
 
-def verify_signed_checkpoint(ctx, signed):
-    key = b64url(ctx["round"]["blind"]["log_public_key"])
+def verify_signed_checkpoint(round_doc, signed):
+    key = b64url(round_doc["blind"]["log_public_key"])
     h = thash("log-checkpoint-v1", PROTOCOL, canonical(signed["checkpoint"]))
     if not tc.ed25519_verify(key, h, b64url(signed["signature"])):
         raise Bad(f"크기 {signed['checkpoint']['tree_size']} 체크포인트 서명이 맞지 않는다")
-    witnesses = ctx["pre_manifest"]["pin"]["witness_set"]
+    witnesses = round_doc["blind"]["pin"]["witness_set"]
     members = {member["witness_id"]: unhex(member["public_key"]) for member in witnesses["members"]}
     cosign = thash("checkpoint-cosign", PROTOCOL, h)
     good = set()
@@ -453,39 +420,14 @@ def prove_consistency(bundle, small, large):
     rfc9162_consistency(small["tree_size"], large["tree_size"], unhex(small["root_hash"]), unhex(large["root_hash"]), [unhex(step) for step in proof["path"]])
 
 
-def sealed_claims(ctx):
-    """판매 전 공개문에 봉인된 확인서 묶음의 claims. 2세대는 회차 응답 사본이 봉인 지문과 맞을 때만 쓴다."""
-    pre = ctx["pre_manifest"]
-    sealed = pre.get("attestationBundle")
-    version = pre.get("manifestVersion")
-    if "manifestVersion" in pre and (type(version) is not int or version != 2):
-        raise Bad(f"지원하지 않는 판매 전 공개문 세대다({token(version)})")
-    if is_reference(sealed) != ("manifestVersion" in pre):
-        raise Bad("판매 전 공개문의 확인서 묶음 형식이 공개문 세대와 맞지 않는다")
-    if not is_reference(sealed):
-        document = mapping(sealed, "봉인된 확인서 묶음").get("document")
-        if not isinstance(document, dict) or not isinstance(document.get("kind"), str) or not isinstance(document.get("value"), str):
-            raise Bad("구형 판매 전 공개문에 판매 준비 확인서 원문이 없다")
-    if is_reference(sealed):
-        copy = ctx["round"]["blind"].get("attestation_bundle")
-        if not attachment_matches("attestationBundle", sealed, copy):
-            raise Bad("회차 응답의 확인서 묶음이 판매 전 공개문에 봉인된 지문과 다르다")
-        sealed = copy
-    return mapping(mapping(sealed, "봉인된 확인서 묶음").get("claims"), "봉인된 확인서 claims")
-
-
 def check_log(report, bundle, ctx):
     round_doc = ctx["round"]
     receipt = bundle.api(f"/v1/oripa-rounds/{round_doc['release_id']}/finalize-receipt")
     pre_seq, fin_seq = receipt["precommit_log_seq"], receipt["log_seq"]
     ctx["seqs"] = (pre_seq, fin_seq)
     sealed = round_doc["blind"]["log_checkpoint"]
-    ctx["round_h"] = verify_signed_checkpoint(ctx, sealed)
+    ctx["round_h"] = verify_signed_checkpoint(round_doc, sealed)
     ctx["round_checkpoint"] = sealed["checkpoint"]
-    claims = sealed_claims(ctx)
-    if sealed["checkpoint"]["protocol"] != PROTOCOL.decode() or sealed["checkpoint"]["origin"] != claims["log_id"] \
-            or sealed["checkpoint"]["environment"] != claims["environment"]:
-        raise Bad("회차 체크포인트의 장부 식별(protocol, origin, environment)이 금고 확인서 claims와 다르다")
     pre_manifest = ctx["pre_manifest"]
     finalized, fin_leaf = entry_at(bundle, fin_seq)
     precommit, pre_leaf = entry_at(bundle, pre_seq)
@@ -501,62 +443,8 @@ def check_log(report, bundle, ctx):
     prove_inclusion(bundle, fin_seq, fin_leaf, sealed["checkpoint"])
     prove_inclusion(bundle, pre_seq, pre_leaf, sealed["checkpoint"])
     ctx["leaves"] = {pre_seq: pre_leaf, fin_seq: fin_leaf}
-    ctx["checkpoint_issued_unix"] = sealed["checkpoint"]["issued_at_unix_ms"] // 1000
-    ctx["finalized_body"] = finalized["body"]
     report.add("log.sealed", PASS, f"{fin_seq}번 round.finalized와 {pre_seq}번 round.precommit.manifest가 서명·witness가 맞는 크기 {sealed['checkpoint']['tree_size']} 회차 체크포인트에 포함된다(회사 장부 키 기준)",
                precommit_seq=pre_seq, finalized_seq=fin_seq, tree_size=sealed["checkpoint"]["tree_size"])
-
-
-ATTACHMENT_FORMATS = {
-    "attestationBundle": "jcs:attestation-bundle-v1",
-    "stateV2": "jcs:state-evidence-v2",
-    "finalizeAttestation": "jcs:tagged-bytes-v1",
-}
-
-
-def is_reference(field):
-    return isinstance(field, dict) and set(field) == {"sha256", "bytes", "format"}
-
-
-def attachment_matches(name, reference, value):
-    data = canonical(value)
-    return isinstance(reference, dict) and set(reference) == {"sha256", "bytes", "format"} \
-        and reference["format"] == ATTACHMENT_FORMATS[name] and reference["bytes"] == len(data) \
-        and reference["sha256"] == sha256(data).hex()
-
-
-def check_attachments(report, ctx):
-    pre = ctx["pre_manifest"]
-    final = ctx["finalized_body"]
-    blind = ctx["round"]["blind"]
-    fields = [pre.get("attestationBundle"), pre.get("stateV2"), final.get("finalizeAttestation")]
-    if "manifestVersion" not in pre:
-        if final.get("type") != "oripa-blind-finalization-manifest-v1" or not isinstance(final.get("tlockAuditCt"), list) \
-                or any(is_reference(field) for field in fields) or blind.get("state_evidence") is not None:
-            raise Bad("구형 사전 공개문인데 최종 공개문·첨부 칸·회차 응답에 신형 모양이 섞여 있다")
-        for sealed, published in [(pre.get("attestationBundle"), blind.get("attestation_bundle")),
-                                  (final.get("finalizeAttestation"), blind.get("finalize_attestation"))]:
-            if published is not None and canonical(published) != canonical(sealed):
-                raise Bad("회차 응답의 확인서 원문이 장부 항목 안의 원문과 다르다")
-        ctx["attachments_ok"] = True
-        report.add("manifest.attachments", PASS, "구형 회차: 확인서 원문이 장부 항목 안에 있고 회차 응답과 같다")
-        return
-    if pre["manifestVersion"] != 2 or final.get("type") != "oripa-blind-finalization-manifest-v2" \
-            or not isinstance(final.get("tlockAuditCt"), str):
-        raise Bad("사전 공개문과 최종 공개문의 세대가 다르다")
-    pairs = [("attestationBundle", pre.get("attestationBundle"), blind.get("attestation_bundle")),
-             ("finalizeAttestation", final.get("finalizeAttestation"), blind.get("finalize_attestation"))]
-    if "stateV2" in pre:
-        pairs.append(("stateV2", pre["stateV2"], blind.get("state_evidence")))
-    elif blind.get("state_evidence") is not None:
-        raise Bad("상태 증거 지문이 없는 회차인데 회차 응답에 상태 증거가 있다")
-    for name, reference, value in pairs:
-        if value is None:
-            raise Absent(f"{name} 원문이 round.json에 없다. 장부 지문만으로는 확인서를 볼 수 없다")
-        if not attachment_matches(name, reference, value):
-            raise Bad(f"{name} 원문이 장부에 봉인된 지문(SHA-256·길이·형식)과 다르다")
-    ctx["attachments_ok"] = True
-    report.add("manifest.attachments", PASS, f"확인서 원문 {len(pairs)}개가 장부에 봉인된 지문과 같다")
 
 
 def check_precommit_checkpoint(report, bundle, ctx):
@@ -569,168 +457,13 @@ def check_precommit_checkpoint(report, bundle, ctx):
         return
     if not same_log(first["checkpoint"], sealed["checkpoint"]):
         raise Bad("precommit 체크포인트가 다른 장부의 것이다")
-    ctx["precommit_h"] = verify_signed_checkpoint(ctx, first)
+    ctx["precommit_h"] = verify_signed_checkpoint(ctx["round"], first)
     prove_inclusion(bundle, pre_seq, ctx["leaves"][pre_seq], first["checkpoint"])
     prove_consistency(bundle, first["checkpoint"], sealed["checkpoint"])
     ctx["precommit_signed"] = first
     report.add("log.precommit", PASS, f"{pre_seq}번 항목을 처음 담은 크기 {first['checkpoint']['tree_size']} 체크포인트의 서명·witness가 맞고, 회차 체크포인트의 앞부분이다")
 
 
-
-
-NITRO_KINDS = {item["kind"] for item in PIN_NITRO_PCRS}
-STORED_TIME_TOLERANCE_SECONDS = 300
-SIGSTORE_TSA_KIND = "sigstore-tsa-v1"
-ENCLAVE_CHECKS = ("enclave.signature", "enclave.measurement", "enclave.binding", "enclave.before_sale")
-
-
-def token(value):
-    return json.dumps(value, ensure_ascii=True)[:120]
-
-
-def nitro_document(tagged, name):
-    if not isinstance(tagged, dict) or tagged.get("kind") not in NITRO_KINDS:
-        kind = tagged.get("kind") if isinstance(tagged, dict) else None
-        raise Absent(f"{name}가 AWS Nitro 확인서가 아니다(kind {token(kind)})")
-    try:
-        return tc.nitro_attestation(b64url(tagged["value"]), PIN_NITRO_ROOT_SHA256)
-    except (tc.AttestationError, tc.DERError) as error:
-        raise Bad(f"{name}: {error}") from error
-
-
-class StoredTimeError(Bad):
-    def __init__(self, code):
-        super().__init__(code)
-        self.code = code
-
-
-def stored_time_rule(signed, published_by_unix, randomness_published_unix):
-    """crates/oripa-blind-audit verify::attestation::stored_verification_time과 같은 규칙(초 단위)."""
-    if signed > published_by_unix + STORED_TIME_TOLERANCE_SECONDS:
-        raise StoredTimeError("signed_after_publication")
-    if randomness_published_unix is not None and signed < randomness_published_unix - STORED_TIME_TOLERANCE_SECONDS:
-        raise StoredTimeError("signed_before_randomness")
-    return signed
-
-
-def mapping(value, name):
-    if not isinstance(value, dict):
-        raise Bad(f"{name}가 객체가 아니다")
-    return value
-
-
-def check_enclave_signature(report, ctx):
-    blind = ctx["round"]["blind"]
-    bundle = blind.get("attestation_bundle")
-    if not isinstance(bundle, dict):
-        raise Absent("round.json에 판매 준비 확인서 묶음(blind.attestation_bundle)이 없다")
-    tagged = [("판매 준비 확인서", bundle.get("document"))]
-    if blind.get("finalize_attestation") is not None:
-        tagged.append(("배정 확정 확인서", blind["finalize_attestation"]))
-    docs = [(name, nitro_document(value, name), value) for name, value in tagged]
-    missing = "" if len(docs) == 2 else ". 배정 확정 확인서는 회차 자료에 없다"
-    report.add("enclave.signature", PASS, f"금고 확인서 {len(docs)}개의 COSE_Sign1 ES384 서명이 맞고, 인증서 체인이 고정한 AWS Nitro 루트까지 P-384, SHA-384로 이어지며 각 인증서가 확인서 서명 시각에 유효하다{missing}",
-               module_id=docs[0][1]["module_id"], kind=docs[0][2]["kind"])
-    ctx["enclave"] = docs
-
-
-def check_enclave_measurement(report, ctx):
-    measurement = ctx["pre_manifest"].get("blind_measurement")
-    if not isinstance(measurement, dict) or not isinstance(measurement.get("kind"), str):
-        raise Bad("판매 전 공개문(pre_manifest)의 금고 측정값 형식이 다르다")
-    kind = measurement["kind"]
-    expected = b64url(measurement.get("value")).hex()
-    for name, doc, tagged in ctx["enclave"]:
-        if tagged["kind"] != kind or "".join(doc["pcrs"].get(index, "") for index in range(3)) != expected:
-            raise Bad(f"{name}의 PCR0/1/2가 판매 전 공개문의 금고 측정값과 다르다")
-    environment = mapping(ctx["round"]["blind"]["attestation_bundle"].get("claims"), "확인서 claims").get("environment")
-    found = next((item for item in PIN_NITRO_PCRS if item["environment"] == environment and item["kind"] == kind
-                  and item["pcr0"] + item["pcr1"] + item["pcr2"] == expected), None)
-    if found is None:
-        raise Bad(f"금고 측정값이 {token(environment)} 환경 {token(kind)} 공개 측정값 목록에 없다(PCR0 {expected[:96]})")
-    if len(ctx["enclave"]) < 2:
-        raise Absent(f"배정 확정 확인서가 없어 두 확인서의 측정값 판정은 하지 않았다. 판매 준비 확인서의 측정값은 {environment} 환경 공개 측정값(빌드 {found['eif_commit']})과 같다")
-    report.add("enclave.measurement", PASS, f"두 확인서의 PCR0/1/2가 판매 전 공개문의 금고 측정값과 바이트가 같고, 그 값이 {environment} 환경 공개 측정값(금고 프로그램 빌드 {found['eif_commit']})에 있다",
-               eif_commit=found["eif_commit"], pcr0=expected[:96])
-
-
-def check_enclave_binding(report, ctx):
-    round_doc = ctx["round"]
-    blind = round_doc["blind"]
-    pre = ctx["pre_manifest"]
-    bundle = blind["attestation_bundle"]
-    sealed = pre.get("attestationBundle")
-    same = attachment_matches("attestationBundle", sealed, bundle) if is_reference(sealed) \
-        else sealed is not None and canonical(sealed) == canonical(bundle)
-    if not same:
-        raise Bad("round.json의 확인서 묶음이 판매 전 공개문(pre_manifest)에 봉인된 것과 다르다")
-    claims = mapping(bundle.get("claims"), "확인서 claims")
-    pre_pin = mapping(pre.get("pin"), "판매 전 공개문 pin")
-    if canonical(pre_pin) != canonical(blind.get("pin")) or canonical(pre_pin.get("measurement")) != canonical(pre.get("blind_measurement")) \
-            or bundle.get("provider_id") != pre.get("blind_provider_id"):
-        raise Bad("회차 pin이나 확인서 묶음 공급자가 봉인된 판매 전 공개문과 다르다")
-    if claims.get("protocol") != PROTOCOL.decode() \
-            or blind.get("enclave_signing_pubkey") != claims.get("signing_public_key") \
-            or canonical(blind.get("attestation_document")) != canonical(bundle["document"]) \
-            or blind.get("attestation_hash") != sha256(canonical(bundle)).hex() \
-            or not pre.get("blind_provider_id") == blind.get("provider_id") == claims.get("provider_id") \
-            or canonical(blind.get("measurement")) != canonical(pre.get("blind_measurement")) \
-            or canonical((blind.get("pin") or {}).get("measurement")) != canonical(blind.get("measurement")):
-        raise Bad("회차가 공개한 금고 키, 확인서 원문, 확인서 해시, 공급자, 측정값 중 봉인된 확인서 묶음과 다른 값이 있다")
-    session = ctx["enclave"][0][1]
-    if session["user_data"] != thash("blind-attestation-binding-v1", PROTOCOL, canonical(claims)):
-        raise Bad("판매 준비 확인서의 user_data가 금고 claims 해시와 다르다")
-    if b64url(claims["signing_public_key"]).hex() != pre["blind_enclave_pubkey"]:
-        raise Bad("확인서에 묶인 금고 서명 키가 판매 전 공개문의 금고 키(blind_enclave_pubkey)와 다르다")
-    if len(ctx["enclave"]) < 2:
-        raise Absent("배정 확정 확인서가 없다. 판매 준비 확인서의 금고 키 묶임만 확인했다")
-    if "drand_randomness" not in ctx:
-        raise Absent("drand 서명 검사를 통과한 난수가 없어 배정 확정 확인서의 묶임을 확인하지 않았다")
-    final = ctx["enclave"][1][1]
-    round_id = round_doc["release_id"].encode()
-    root = unhex(round_doc["assignment_root"])
-    if final["nonce"] != thash("blind-finalize-nonce-v1", PROTOCOL, round_id, root):
-        raise Bad("배정 확정 확인서의 nonce가 이 회차와 assignment_root로 만든 값과 다르다")
-    expected = thash("blind-finalize-binding-v1", PROTOCOL, round_id, root, unhex(ctx["drand_randomness"]),
-                     unhex(pre["seedCommit"]), unhex(round_doc["pre_manifest_hash"]))
-    if final["user_data"] != expected:
-        raise Bad("배정 확정 확인서의 user_data가 이 회차의 assignment_root, drand 난수, seedCommit, pre_manifest_hash로 만든 값과 다르다")
-    ctx["enclave_bound"] = True
-    report.add("enclave.binding", PASS, "판매 준비 확인서가 회차에 공개된 금고 서명 키를 묶고, 배정 확정 확인서가 이 회차의 씨앗 약속(seedCommit), 판매 전 공개문 해시, 서명이 확인된 drand 난수, assignment_root를 묶는다",
-               seed_commit=pre["seedCommit"], enclave_key=pre["blind_enclave_pubkey"])
-
-
-def check_enclave_before_sale(report, ctx):
-    docs = ctx["enclave"]
-    if len(docs) < 2:
-        raise Absent("배정 확정 확인서가 없어 두 확인서의 판매 전 시각을 확인하지 않았다")
-    if not ctx.get("enclave_bound"):
-        raise Absent("확인서 묶임이 확인되지 않아 판매 시작 시각을 확인서로 보증하지 않는다")
-    if "checkpoint_issued_unix" not in ctx or not ctx.get("attachments_ok"):
-        raise Absent("이 회차 항목이 서명·witness가 확인된 체크포인트에 포함되고 확인서 원문이 장부 지문과 맞아야 확인서 시각의 상한을 둔다")
-    published_by = ctx["checkpoint_issued_unix"]
-    if "tsa_upper_unix" in ctx:
-        published_by = min(published_by, ctx["tsa_upper_unix"])
-    else:
-        kind = mapping(ctx["pre_manifest"].get("blind_measurement"), "판매 전 공개문 금고 측정값").get("kind")
-        if not isinstance(kind, str):
-            raise Absent("판매 전 공개문의 금고 측정값 종류를 읽을 수 없어 확인서 시각의 상한을 정하지 않았다")
-        if kind == "aws-nitro" or sealed_claims(ctx).get("environment") == "production":
-            raise Absent("운영 금고 회차는 회차 체크포인트의 Sigstore 시각 토큰(sigstore-tsa-v1) 상한이 확인돼야 확인서 시각을 본다")
-    pre = ctx["pre_manifest"]
-    open_ms = pre["openTimeUnixMs"]
-    try:
-        stored_time_rule(docs[0][1]["timestamp_ms"] // 1000, published_by, None)
-        stored_time_rule(docs[1][1]["timestamp_ms"] // 1000, published_by, drand_time_ms(pre["drandRound"]) // 1000)
-    except StoredTimeError as error:
-        raise Bad(f"확인서 서명 시각이 저장 문서 시각 규칙(체크포인트 뒤 300초, drand 공개 앞 300초 여유)을 벗어난다({error.code})") from error
-    times = {name: doc["timestamp_ms"] for name, doc, _tagged in docs}
-    late = [name for name, at in times.items() if at >= open_ms]
-    if late:
-        raise Bad(f"{', '.join(late)} 서명 시각이 판매 시작 {iso(open_ms)}보다 앞서지 않는다")
-    listed = ", ".join(f"{name} {iso(at)}" for name, at in times.items())
-    report.add("enclave.before_sale", PASS, f"확인서 안의 AWS 서명 시각({listed})이 판매 시작 {iso(open_ms)}보다 앞서고, 저장 문서 시각 규칙(회차 체크포인트 뒤 300초, drand 공개 앞 300초 안)에 맞는다",
-               sale_start=iso(open_ms), **{f"signed_{index}": iso(at) for index, at in enumerate(times.values())})
 
 
 def tsa_upper(token_value, h, ctx, copy_name):
@@ -753,8 +486,6 @@ def check_tsa_sale(report, ctx):
     else:
         result = tsa_upper(stamp["value"], ctx["round_h"], ctx, "round-checkpoint-tsa.der")
         upper = result["upper_bound_unix_ms"]
-        if upper is not None and stamp["kind"] == SIGSTORE_TSA_KIND:
-            ctx["tsa_upper_unix"] = upper // 1000
         issued = sealed["checkpoint"]["issued_at_unix_ms"]
         facts = {"gen_time": result["gen_time"], "upper_bound": None if upper is None else iso(upper), "sale_start": iso(open_ms)}
         if upper is None:
@@ -842,7 +573,6 @@ def check_drand_signature(report, bundle, ctx, statuses):
         raise Bad(f"drand 라운드 {round_no} BLS 서명이 고정 quicknet 공개키로 맞지 않는다")
     if sha256(signature).hex() != beacon["randomness"]:
         raise Bad("finalize_beacon randomness가 서명의 SHA-256과 다르다")
-    ctx["drand_randomness"] = beacon["randomness"]
     report.add("drand.signature", PASS, f"drand 라운드 {round_no}({iso(drand_time_ms(round_no))} 공개) BLS 서명이 고정 quicknet 공개키로 맞고 randomness가 회차 기록과 같다",
                source=source, drand_round=round_no, randomness=beacon["randomness"])
 
@@ -923,7 +653,7 @@ def check_rekor(report, bundle, ctx, statuses):
                 raise Bad("앵커 체크포인트 크기가 맞지 않는다")
             if not same_log(signed["checkpoint"], ctx["round_checkpoint"]):
                 raise Bad("앵커 체크포인트가 다른 장부의 것이다")
-            verify_signed_checkpoint(ctx, signed)
+            verify_signed_checkpoint(ctx["round"], signed)
             prove_inclusion(bundle, seq, ctx["leaves"][seq], signed["checkpoint"])
             stored = anchor["receipt"]
             stored_time = verify_rekor_entry(anchor["entry_uuid"], stored, anchor)
@@ -1082,7 +812,7 @@ def check_opening(report, bundle, ctx, slot_no):
     r = thash("blind-open-receipt-v1", PROTOCOL, c, unhex(release["card_uid"]), unhex(release["metadata_hash"]), unhex(release["leaf_salt"]), u32(release["card_index"]))
     if not tc.ed25519_verify(key, c, b64url(release["commit"]["signature"])) or not tc.ed25519_verify(key, r, b64url(release["receipt_signature"])):
         raise Bad(f"{slot_no}번 개봉 서명이 금고 키로 맞지 않는다")
-    report.add("assignment.slot", PASS, f"{slot_no}번 팩 봉인값·배정 경로·금고 서명이 판매 전 배정 루트와 맞는다(금고 키를 묶은 확인서는 enclave.binding 줄이 본다)")
+    report.add("assignment.slot", PASS, f"{slot_no}번 팩 봉인값·배정 경로·금고 서명이 판매 전 배정 루트와 맞는다(금고 키의 attestation은 이 스크립트가 보지 않는다)")
 
 
 def audit_bundle_bytes(bundle):
@@ -1196,9 +926,6 @@ def main(argv):
         report.add("round", MISSING, str(error))
     except (Bad, KeyError, TypeError, ValueError) as error:
         report.add("round", FAIL, f"{type(error).__name__}: {error}")
-    if "pre_manifest" not in ctx:
-        for check_id in ENCLAVE_CHECKS:
-            report.add(check_id, MISSING, "회차 기록을 읽지 못해 금고 확인서를 확인하지 않았다")
     if "pre_manifest" in ctx:
         statuses = None
         try:
@@ -1208,8 +935,6 @@ def main(argv):
         if statuses is None and "external/status.json" not in bundle.files:
             report.add("external.status", MISSING, "external/status.json이 없다(이전 형식 묶음). drand·Rekor 원문이 묶음에 없다")
         run_check(report, "log.sealed", lambda: check_log(report, bundle, ctx))
-        if "finalized_body" in ctx:
-            run_check(report, "manifest.attachments", lambda: check_attachments(report, ctx))
         if "leaves" in ctx:
             run_check(report, "log.precommit", lambda: check_precommit_checkpoint(report, bundle, ctx))
             run_check(report, "tsa.sale_before", lambda: check_tsa_sale(report, ctx))
@@ -1218,13 +943,6 @@ def main(argv):
             run_check(report, "rekor", lambda: check_rekor(report, bundle, ctx, statuses))
         run_check(report, "drand.info", lambda: check_drand_info(report, bundle, statuses))
         run_check(report, "drand.signature", lambda: check_drand_signature(report, bundle, ctx, statuses))
-        run_check(report, "enclave.signature", lambda: check_enclave_signature(report, ctx))
-        for check_id, check in (("enclave.measurement", check_enclave_measurement), ("enclave.binding", check_enclave_binding),
-                                ("enclave.before_sale", check_enclave_before_sale)):
-            if "enclave" in ctx:
-                run_check(report, check_id, lambda check=check: check(report, ctx))
-            else:
-                report.add(check_id, MISSING, "확인서 서명 검사가 통과하지 않아 확인하지 않았다")
         run_check(report, "assignment.root", lambda: check_assignment_root(report, bundle, ctx))
         run_check(report, "assignment.reshuffle", lambda: check_reshuffle(report, bundle, ctx))
         evidence = bundle.json("seal-evidence.json") if "seal-evidence.json" in bundle.files else {}
@@ -1238,8 +956,7 @@ def main(argv):
         "verdict": verdict,
         "checks": report.checks,
         "pins": {"drand_chain_hash": PIN_DRAND["hash"], "sigstore_trusted_root_sha256": PIN_TRUSTED_ROOT_SHA256,
-                 "rekor_log_id": PIN_REKOR_LOG_ID, "tsa_root_sha256": PIN_TSA_ROOT_SHA256,
-                 "aws_nitro_root_sha256": PIN_NITRO_ROOT_SHA256},
+                 "rekor_log_id": PIN_REKOR_LOG_ID, "tsa_root_sha256": PIN_TSA_ROOT_SHA256},
         "verifier_sha256": {name: hashlib.sha256(bundle.files[name]).hexdigest() for name in ("verify.py", "topload_crypto.py") if name in bundle.files},
     }
     for check in report.checks:

@@ -34,40 +34,6 @@
       "root_certificate_sha256": "2aca8fea5d3ce48b01cc77076293c280e6c23ffe44034757ee7833ca9f45d633"
     }
   },
-  "aws_nitro": {
-    "root_certificate_sha256": "641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b",
-    "source_urls": [
-      "https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html",
-      "https://aws-nitro-enclaves.amazonaws.com/AWS_NitroEnclaves_Root-G1.zip"
-    ],
-    "pcrs": [
-      {
-        "environment": "production",
-        "kind": "aws-nitro",
-        "eif_commit": "ccac08041",
-        "pcr0": "a0bf7de4a31ce5c2ca78f3b24e57c633b3e726688b4edc841cec1519191289aead9546ec6ea06158e88cf6995fa3f213",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "2f457a9a59b1c30192c2d53cb5a9f0f39475d75286a33cc92b98850f44a6637abb63dc4ad73840b18f6991030310073e"
-      },
-      {
-        "environment": "local",
-        "kind": "aws-nitro-sandbox",
-        "eif_commit": "09d517984",
-        "pcr0": "cb2a3c352ead5f648e61842cb808978457f9d3198d6ddf788f0eb7d695f7366d24aec915c8f168a0dea570e590c9182b",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "aeb364d40c91098087b083a641974f877cef5a57883b46be16a9b560ce05251f6558959e61f3baa238c7e4e9bc4bc2fb"
-      },
-      {
-        "environment": "local",
-        "kind": "aws-nitro-sandbox",
-        "eif_commit": "8176d3ba8",
-        "pcr0": "3bf1dac8c4879af06fd41952e307cb12855a192f274c417592e4ce586d646afebae64dd94bd3d570743c311bd5391624",
-        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
-        "pcr2": "94fc3db66bc644310b00249d96af0716f887d4a2e564d3739f03decf10d2facf6b5631ec4988b0bca5dfc52c676ac6cd"
-      }
-    ],
-    "pcrs_source": "production은 ccac08041 빌드(2026-11-12부터 prod 금고), local은 09d517984 sandbox 빌드(2026-11-12부터 dev 금고)와 8176d3ba8 sandbox 빌드(2026-11-10 ~ 2026-11-12 dev 금고, 같은 커밋 재현 빌드 2회 일치). 값은 deploy/oripa-blind-nitro/eif-inputs.lock의 재현 빌드 기록과 배포 때 재현 빌드 기록에서 왔다. environment는 확인서 claims.environment, kind는 확인서 kind 값이다."
-  },
   "time_semantics": {
     "tsa": "RFC 3161 시각 토큰(genTime + accuracy 상한)이 판매 시작 전 시각의 독립 증거다.",
     "rekor_integrated_time": "Rekor v1 integratedTime은 Rekor가 서명한 기록 시각이지만 서명 대상 문서와 따로 독립 시각 기관이 보증한 값이 아니다. 판매 전 시각 판정에 쓰지 않고 참고로만 적는다."
