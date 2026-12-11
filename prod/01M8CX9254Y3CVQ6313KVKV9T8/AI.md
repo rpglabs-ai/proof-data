@@ -10,8 +10,8 @@ TOPLOAD 탑팩 운영 회차(판매 종료, 300칸)의 공개 증명 자료와 �
 ## 자료 (로그인 없이 받을 수 있다)
 | 자료 | 주소 | sha256 |
 | --- | --- | --- |
-| 전체 묶음 ZIP | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/full/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8.zip | `c4326c4e46451acd49bc578ea312e429b6aceffce877f31f99b743cb6c304ff3` |
-| 7번 칸 묶음 ZIP | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/slot7/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8-slot7.zip | `4f26b3013a0934887383045e8409a21ea2db24a209e02552799e7111fd1103ad` |
+| 전체 묶음 ZIP | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/full/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8.zip | `b22965eff905617d6e9e4b60b192d3e57db4ebdbbda489a9192f49c4ae986259` |
+| 7번 칸 묶음 ZIP | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/slot7/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8-slot7.zip | `9117074f454a9ca5d7f178bdfec4d84b3867b692da7c73d4fbd1b8bdbe35f849` |
 | 검증 프로그램 | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/full/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8/verify.py | ZIP 안과 같음 |
 | 암호 계산 모듈 | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/full/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8/topload_crypto.py | ZIP 안과 같음 |
 | 파일 목록 | https://raw.githubusercontent.com/rpglabs-ai/proof-data/main/prod/01M8CX9254Y3CVQ6313KVKV9T8/full/topload-proof-01M8CX9254Y3CVQ6313KVKV9T8/manifest.json | ZIP 안과 같음 |
@@ -41,3 +41,9 @@ TOPLOAD 탑팩 운영 회차(판매 종료, 300칸)의 공개 증명 자료와 �
 ## 결과 읽는 법
 - `RESULT VERIFIED`는 모든 검사가 PASS 또는 NOTE라는 뜻이다. `FAILED`는 불일치, `INCOMPLETE`는 확인되지 않은 검사가 있다는 뜻이다.
 - VERIFY.md의 "기대 출력 예"는 형식 예시이고 실행 결과가 아니다.
+
+## 금고 확인서 검사
+- 검사 줄: `enclave.signature`, `enclave.measurement`, `enclave.binding`, `enclave.before_sale`. 네 줄이 모두 PASS일 때만 금고 확인서가 확인된 것이다. 네 줄이 없는 출력은 이 검사 전 판 검증기다.
+- AWS Nitro 루트 인증서: https://aws-nitro-enclaves.amazonaws.com/AWS_NitroEnclaves_Root-G1.zip, SHA-256 지문 `641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b`(공식 설명 https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html).
+- 이 검사가 보이는 것: 판매 시작 전에 공개 측정값(PCR)의 금고 프로그램 이미지가 씨앗 약속, drand 난수, 배정 루트를 확인서에 담았다는 것.
+- 남는 것: 금고 프로그램 소스는 공개하지 않아, 그 값을 금고 안에서 계산했는지와 씨앗을 밖으로 내보내지 않았는지는 그 프로그램 구현을 믿는 부분이다. 배정이 맞게 섞였는지는 `assignment.reshuffle`이 따로 확인한다.

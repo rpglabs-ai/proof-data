@@ -69,23 +69,23 @@
     },
     {
       "path": "verify.py",
-      "sha256": "abcf277e417975a393228935940cfc807193f02d391219912a0af8983c0f8590",
-      "size": 47844
+      "sha256": "18421882857f746b442f72d7c865fbd70fa6513ed299b688a701cb39497a26cd",
+      "size": 66362
     },
     {
       "path": "topload_crypto.py",
-      "sha256": "d405b2a3fdbba34f7ac298260962251584f6ec60dcdae5aeecacc9965f79d3c6",
-      "size": 41017
+      "sha256": "381d18b9e8eb1a856096bd0707613bb395fd3dedc835a7e236064f6035e3c89f",
+      "size": 50036
     },
     {
       "path": "VERIFY.md",
-      "sha256": "beb90488ad95bb57d966205ff5f039b896461800a063b8a5c2fc0dfe37c6a2f7",
-      "size": 9068
+      "sha256": "2d3c1be46850293f39a14e1f71056146531669c200158a3c6e98b818b797abc5",
+      "size": 18663
     },
     {
       "path": "trust-sources.json",
-      "sha256": "680c65acf54fb902b905cb7d30e7b46f9fc12f515f86d6731434db56181e9c57",
-      "size": 2467
+      "sha256": "4263e07fbca4b1d0a09b182399effa0a58609e542c6efce594417129b944a2d7",
+      "size": 4643
     },
     {
       "path": "trust/sigstore-trusted_root.json",

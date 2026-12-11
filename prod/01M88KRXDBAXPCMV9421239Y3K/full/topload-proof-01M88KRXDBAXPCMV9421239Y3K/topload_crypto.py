@@ -4,11 +4,13 @@
 - ed25519_verify: RFC 8032, strict (S < L, canonical encodings, no small-order A/R)
 - ecdsa_verify: ECDSA P-256 / P-384 over a precomputed digest
 - DER reader, X.509 and CMS parsing, verify_rfc3161
+- nitro_attestation: AWS Nitro Enclaves attestation document (CBOR, COSE_Sign1 ES384)
 
 The BLS12-381 11-isogeny coefficients and the G2 generator are copied from
 py_ecc (https://github.com/ethereum/py_ecc, MIT License, Copyright (c) 2015
 Vitalik Buterin), py_ecc/optimized_bls12_381/constants.py and optimized_curve.py.
-The algorithms follow RFC 9380, RFC 8032, SEC 1, RFC 5280, RFC 5652 and RFC 3161.
+The algorithms follow RFC 9380, RFC 8032, SEC 1, RFC 5280, RFC 5652, RFC 3161,
+RFC 8949 (CBOR) and RFC 9052 (COSE_Sign1).
 """
 
 from __future__ import annotations
@@ -29,6 +31,9 @@ __all__ = [
     "pem_to_der",
     "TimestampError",
     "verify_rfc3161",
+    "AttestationError",
+    "cbor_decode",
+    "nitro_attestation",
 ]
 
 
@@ -1153,4 +1158,212 @@ def _verify_rfc3161(token_der, expected, root_der):
         "accuracy": accuracy,
         "signer_subject": signer.subject,
         "policy": policy,
+    }
+
+
+# ---------------------------------------------------------------------------
+# AWS Nitro Enclaves attestation document (CBOR RFC 8949, COSE_Sign1 RFC 9052)
+# ---------------------------------------------------------------------------
+
+class AttestationError(ValueError):
+    pass
+
+
+_CBOR_MAX_DEPTH = 8
+_OID_BASIC_CONSTRAINTS = "2.5.29.19"
+_NITRO_PCR_LEN = 48
+_OID_ECDSA_SHA384 = "1.2.840.10045.4.3.3"
+
+
+def _cbor_map(keys, values):
+    out = {}
+    for key, value in zip(keys, values):
+        if not isinstance(key, (int, str)) or isinstance(key, bool) or key in out:
+            raise AttestationError("bad or duplicate CBOR map key")
+        out[key] = value
+    return out
+
+
+def _cbor_read(data, pos, depth):
+    if depth > _CBOR_MAX_DEPTH:
+        raise AttestationError("CBOR nesting too deep")
+    if pos >= len(data):
+        raise AttestationError("truncated CBOR")
+    major, info = data[pos] >> 5, data[pos] & 0x1F
+    pos += 1
+    if major == 7:
+        simple = {20: False, 21: True, 22: None}
+        if info not in simple:
+            raise AttestationError("unsupported CBOR simple value")
+        return simple[info], pos
+    if info == 31:
+        if major in (2, 3):
+            chunks = []
+            while True:
+                if pos >= len(data):
+                    raise AttestationError("truncated CBOR")
+                if data[pos] == 0xFF:
+                    pos += 1
+                    break
+                if data[pos] >> 5 != major or data[pos] & 0x1F == 31:
+                    raise AttestationError("bad indefinite string chunk")
+                chunk, pos = _cbor_read(data, pos, depth + 1)
+                chunks.append(chunk)
+            return (b"".join(chunks), pos) if major == 2 else ("".join(chunks), pos)
+        if major not in (4, 5):
+            raise AttestationError("indefinite length is not allowed here")
+        items = []
+        while True:
+            if pos >= len(data):
+                raise AttestationError("truncated CBOR")
+            if data[pos] == 0xFF:
+                pos += 1
+                break
+            item, pos = _cbor_read(data, pos, depth + 1)
+            items.append(item)
+        if major == 4:
+            return items, pos
+        if len(items) % 2:
+            raise AttestationError("odd CBOR map")
+        return _cbor_map(items[0::2], items[1::2]), pos
+    if info < 24:
+        n = info
+    elif info <= 27:
+        size = 1 << (info - 24)
+        if pos + size > len(data):
+            raise AttestationError("truncated CBOR")
+        n = int.from_bytes(data[pos:pos + size], "big")
+        pos += size
+    else:
+        raise AttestationError("reserved CBOR length")
+    if major == 0:
+        return n, pos
+    if major == 1:
+        return -1 - n, pos
+    if major in (2, 3):
+        if pos + n > len(data):
+            raise AttestationError("truncated CBOR")
+        raw = bytes(data[pos:pos + n])
+        if major == 2:
+            return raw, pos + n
+        try:
+            return raw.decode("utf-8"), pos + n
+        except UnicodeDecodeError as error:
+            raise AttestationError("bad CBOR text") from error
+    if major == 6:
+        raise AttestationError("CBOR tags are not accepted")
+    count = n * (2 if major == 5 else 1)
+    if count > len(data) - pos:
+        raise AttestationError("CBOR length exceeds input")
+    items = []
+    for _ in range(count):
+        item, pos = _cbor_read(data, pos, depth + 1)
+        items.append(item)
+    if major == 4:
+        return items, pos
+    return _cbor_map(items[0::2], items[1::2]), pos
+
+
+def cbor_decode(data: bytes):
+    value, end = _cbor_read(bytes(data), 0, 0)
+    if end != len(data):
+        raise AttestationError("trailing CBOR data")
+    return value
+
+
+def _cbor_head(major, n):
+    if n < 24:
+        return bytes([major << 5 | n])
+    for info, size in ((24, 1), (25, 2), (26, 4), (27, 8)):
+        if n < 1 << (8 * size):
+            return bytes([major << 5 | info]) + n.to_bytes(size, "big")
+    raise AttestationError("CBOR length too large")
+
+
+def _cbor_bytes(value):
+    return _cbor_head(2, len(value)) + value
+
+
+def _is_ca(cert):
+    ext = cert.extensions.get(_OID_BASIC_CONSTRAINTS)
+    if ext is None:
+        return False
+    fields = der_parse(ext[1]).expect(0x30).children()
+    return bool(fields) and fields[0].tag == 0x01 and fields[0].as_bool()
+
+
+def _raw_to_der_signature(raw):
+    def integer(value):
+        body = value.to_bytes(value.bit_length() // 8 + 1, "big")
+        return b"\x02" + bytes([len(body)]) + body
+    body = integer(int.from_bytes(raw[:48], "big")) + integer(int.from_bytes(raw[48:], "big"))
+    return b"\x30" + bytes([len(body)]) + body
+
+
+def nitro_attestation(document: bytes, root_sha256: str) -> dict:
+    """Verify an AWS Nitro attestation document and return its signed fields.
+
+    Checks that the COSE_Sign1 signature is ES384 by the leaf certificate, that the
+    cabundle starts at the root whose DER SHA-256 is root_sha256, that every issuer is a CA
+    and signs the next certificate, and that every certificate is valid at the document's
+    own signed timestamp. The caller compares PCRs, nonce, user_data and time.
+    """
+    value = cbor_decode(document)
+    if not isinstance(value, list) or len(value) != 4:
+        raise AttestationError("not a COSE_Sign1 structure")
+    protected, unprotected, payload, signature = value
+    if not isinstance(protected, bytes) or not isinstance(unprotected, dict) \
+            or not isinstance(payload, bytes) or not isinstance(signature, bytes):
+        raise AttestationError("bad COSE_Sign1 field types")
+    header = cbor_decode(protected)
+    if not isinstance(header, dict) or header.get(1) != -35:
+        raise AttestationError("COSE algorithm is not ES384")
+    if len(signature) != 96:
+        raise AttestationError("ES384 signature must be 96 bytes")
+    doc = cbor_decode(payload)
+    if not isinstance(doc, dict) or any(not isinstance(key, str) for key in doc):
+        raise AttestationError("attestation payload is not a map with text keys")
+    module_id, digest, timestamp = doc.get("module_id"), doc.get("digest"), doc.get("timestamp")
+    pcrs, leaf_der, cabundle = doc.get("pcrs"), doc.get("certificate"), doc.get("cabundle")
+    if not isinstance(module_id, str) or not module_id or digest != "SHA384" \
+            or not isinstance(timestamp, int) or isinstance(timestamp, bool) or timestamp <= 0:
+        raise AttestationError("bad module_id, digest or timestamp")
+    if not isinstance(pcrs, dict) or any(not isinstance(k, int) or not 0 <= k < 32 or not isinstance(v, bytes)
+                                         or len(v) != _NITRO_PCR_LEN for k, v in pcrs.items()):
+        raise AttestationError("bad PCR map")
+    if not isinstance(leaf_der, bytes) or not isinstance(cabundle, list) or not cabundle \
+            or any(not isinstance(der, bytes) for der in cabundle):
+        raise AttestationError("bad certificate or cabundle")
+    optional = {}
+    for name in ("public_key", "user_data", "nonce"):
+        item = doc.get(name)
+        if item is not None and not isinstance(item, bytes):
+            raise AttestationError(f"bad {name}")
+        optional[name] = item
+    if hashlib.sha256(cabundle[0]).hexdigest() != root_sha256:
+        raise AttestationError("cabundle does not start at the pinned AWS Nitro root")
+    try:
+        certs = [parse_certificate(der) for der in cabundle] + [parse_certificate(leaf_der)]
+    except DERError as error:
+        raise AttestationError(f"bad certificate: {error}") from error
+    signed_at = _dt.datetime.fromtimestamp(timestamp // 1000, _dt.timezone.utc)
+    for cert in certs:
+        if not cert.not_before <= signed_at <= cert.not_after:
+            raise AttestationError("certificate not valid at the document time")
+    for issuer, subject in zip(certs, certs[1:]):
+        if subject.signature_algorithm != _OID_ECDSA_SHA384 or issuer.curve() != "P-384":
+            raise AttestationError("certificate chain is outside the Nitro profile (P-384, ECDSA with SHA-384)")
+        if not _is_ca(issuer) or not subject.verify_signed_by(issuer):
+            raise AttestationError("certificate chain does not verify")
+    leaf = certs[-1]
+    to_sign = _cbor_head(4, 4) + _cbor_head(3, 10) + b"Signature1" + _cbor_bytes(protected) + _cbor_bytes(b"") + _cbor_bytes(payload)
+    if leaf.curve() != "P-384" or not ecdsa_verify("P-384", leaf.spki_der, hashlib.sha384(to_sign).digest(),
+                                                   _raw_to_der_signature(signature)):
+        raise AttestationError("COSE_Sign1 signature does not verify")
+    return {
+        "module_id": module_id,
+        "timestamp_ms": timestamp,
+        "pcrs": {index: value.hex() for index, value in sorted(pcrs.items())},
+        "certificates": len(certs),
+        **optional,
     }
