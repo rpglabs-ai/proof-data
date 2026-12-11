@@ -10,10 +10,10 @@
 B="$PWD"
 D=$(mktemp -d) &&
 cp "$B/verify.py" "$B/topload_crypto.py" "$D/" &&
-cd "$D" && { python3 -I -B "$D/verify.py" "$B" --json "$D/report.json"; echo "REPORT $D/report.json"; }
+cd "$D" && { s=0; python3 -I -B "$D/verify.py" "$B" --json "$D/report.json" || s=$?; test -f "$D/report.json" && echo "REPORT $D/report.json"; (exit $s); }
 ```
 
-마지막 줄의 `report.json`에 판정과 고정 신뢰값(`pins`)이 있다.
+명령의 종료 코드는 검증기 판정을 그대로 따른다(VERIFIED 0, FAILED 1, INCOMPLETE 2). 보고서가 쓰였을 때만 마지막 줄에 `REPORT <경로>`가 나오고, 그 `report.json`에 판정과 고정 신뢰값(`pins`)이 있다.
 
 Python 3.10 이상 표준 라이브러리와 같은 폴더의 `topload_crypto.py`(BLS12-381·Ed25519·ECDSA·RFC 3161 검증과 AWS Nitro 확인서 해석)만 쓴다.
 암호 계산을 새로 짜지 말고 이 스크립트를 실행한 뒤 결과를 읽는다. 실행되는 것은 복사한 두 파일뿐이니 의심되면 그 두 파일을 직접 읽는다.
