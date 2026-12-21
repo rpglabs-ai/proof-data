@@ -1,8 +1,10 @@
 # 탑팩 증명 자료 공개 사본
 
-TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명 자료 받기"와 같은 ZIP 원본과, 그 ZIP을 푼 파일을 함께 둡니다. 경로는 `<환경>/<회차>/full/`이고, 그 안에 ZIP(`topload-proof-<회차>.zip`)과 푼 폴더(`topload-proof-<회차>/`)가 있습니다.
+TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명 자료 받기"와 같은 ZIP 원본과, 그 ZIP을 푼 파일을 함께 둡니다. 경로는 `<환경>/<회차>/full/` 또는 `<환경>/<회차>/final/`이고, 그 안에 ZIP(`topload-proof-<회차>.zip`)과 푼 폴더(`topload-proof-<회차>/`)가 있습니다.
 
-판매 중 회차는 올린 시점 기준, 판매 종료 뒤 최종본으로 다시 올림.
+`final/`은 판매가 끝나고 감사까지 끝난 회차의 최종본입니다. 판매 뒤 공개되는 재섞기 자료가 들어 있어 전체 검증이 됩니다. 판매 중에 올린 `full/` 사본은 이미 알려진 주소라 지우지 않고 그대로 둡니다. 한 회차에 `final/`이 있으면 그 회차의 최종본은 `final/`입니다.
+
+2026-12-21부터 새 회차는 판매 중에는 올리지 않고, 감사가 끝난 뒤 `final/`에 한 번만 올립니다.
 
 ## 전체 회차
 
@@ -10,8 +12,8 @@ TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명
 | --- | --- | --- | --- | --- | --- | --- |
 | prod | [`01M79RTZ8NBC47R79DQR36E53J`](prod/01M79RTZ8NBC47R79DQR36E53J/full/) | PSA 10 뭉크 이브이 드랍 | 완판 종료 | 10/10 | `ec1a8a10ac7f14bb259db901c28ce6341feec2d0badaa3af2830756cfdb87448` | 2026-12-10 18:33 KST |
 | prod | [`01M79S25TV3XRMPTH2CSEA29WW`](prod/01M79S25TV3XRMPTH2CSEA29WW/full/) | PSA 10 회색 펠트 모자 피카츄 드랍 | 완판 종료 | 10/10 | `7232756ee091b378f33e50c028c0d338e7c047e7c0866ecb9f41488cd377272c` | 2026-12-10 18:33 KST |
-| prod | [`01M79T2YC0K8BE1ZVMEAZGEQCC`](prod/01M79T2YC0K8BE1ZVMEAZGEQCC/full/) | 포켓몬 올스타팩 100% 등급카드 확정 100구 | 판매 중 | 73/100 | `68d797a6313a5c14f07ffc4b1def127086869d2974a570d03f3f774af8a454a5` | 2026-12-10 18:33 KST |
-| prod | [`01M79T4JP7ECDE5712PAV97R9K`](prod/01M79T4JP7ECDE5712PAV97R9K/full/) | PSA10 확정팩, 잔여 에픽·라스트원 4장! | 판매 중 | 148/160 | `b20ffe7401c2e19a1f5e1d3edc72635888469218ff812dda4db5533d22049335` | 2026-12-10 18:33 KST |
+| prod | [`01M79T2YC0K8BE1ZVMEAZGEQCC`](prod/01M79T2YC0K8BE1ZVMEAZGEQCC/final/) | 포켓몬 올스타팩 100% 등급카드 확정 100구 | 판매 종료 | 73/100 | `665830b749a6d2cfe1dee5eb788e5d7a3acecb813639d62225ebfb848150dac9` | 2026-12-21 16:03 KST |
+| prod | [`01M79T4JP7ECDE5712PAV97R9K`](prod/01M79T4JP7ECDE5712PAV97R9K/final/) | PSA10 확정팩, 잔여 에픽·라스트원 4장! | 판매 종료 | 148/160 | `8390ff98b4e8f1d50cd4e36bc970dbcf7f66bd7d31f6fdf2f0074a7aaaf57c8e` | 2026-12-21 16:03 KST |
 | prod | [`01M7CC6YTR5E9TEN14N8CQVF7C`](prod/01M7CC6YTR5E9TEN14N8CQVF7C/full/) | PSA 10 톰 브래디 드랍 | 완판 종료 | 5/5 | `bcad77d5da2d1f208cc38f2771592b2d30711cb3ff732060831ec5fa96e061f4` | 2026-12-10 18:33 KST |
 | prod | [`01M7EG27P2SB37HN3R1W8Q320J`](prod/01M7EG27P2SB37HN3R1W8Q320J/full/) | PSA 10 이스터 피카츄 드랍 | 기간 만료 환불 종료 | 1/15 | `aec5b128f8e58a69bf5ba8c7e645868e928f170c4def8f4772894f58033b01ff` | 2026-12-10 18:33 KST |
 | prod | [`01M7EG4SDF2V65MNC005HPCKF6`](prod/01M7EG4SDF2V65MNC005HPCKF6/full/) | PSA 10 쿠퍼 플래그 드랍 | 완판 종료 | 10/10 | `dc4c14d47b7a9fc892a7bcf884415a3ccd82708d3a8e92a22b92d5d78c96162b` | 2026-12-10 18:33 KST |
@@ -26,6 +28,9 @@ TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명
 | prod | [`01M89D1PJYEKWT0TMW9Q4SBF7W`](prod/01M89D1PJYEKWT0TMW9Q4SBF7W/full/) | PSA 10 버블뮤 드랍 | 기간 만료 환불 종료 | 1/10 | `3de2a327d3c04fbfe18f729a9b5d4be3dbed6532b48cbea2211ea985d451249d` | 2026-12-10 18:33 KST |
 | prod | [`01M8CX8RR5SF8RMT2AHJR40J4K`](prod/01M8CX8RR5SF8RMT2AHJR40J4K/full/) | 포켓몬 컬렉터팩, PSA10 확정! 님피아 VMAX를 노려보세요 | 판매 중 | 54/160 | `c09433225871d5d53dc70b194cc36bb9b3150a1daba83a4fb2ad745196c0d5d7` | 2026-12-10 18:33 KST |
 | prod | [`01M8CX9254Y3CVQ6313KVKV9T8`](prod/01M8CX9254Y3CVQ6313KVKV9T8/full/) | 포켓몬 메가팩, PSA 10 에픽을 노려보세요! 라스트원은 이브이 | 완판 종료 | 300/300 | `4de1af50daf2a9b4c9ddbf7ad71f606759938a9be951e98bf3944958e7e7b844` | 2026-12-10 17:52 KST |
+| prod | [`01M8DR5N7B6T8S48DYW2BS1596`](prod/01M8DR5N7B6T8S48DYW2BS1596/final/) | 카드까는랭킹형 × TOPLOAD 무료 탑팩 | 완판 종료 | 70/70 | `9624b3610022f75c46525bb0ccb2d2572fef67e0401ab6d1fa75e98b51ca77c5` | 2026-12-21 16:03 KST |
+| prod | [`01M8X8HTP2HPX0MD7J8KPD8RWW`](prod/01M8X8HTP2HPX0MD7J8KPD8RWW/final/) | 카드까는랭킹형 2차 무료 리밋팩 70구 | 판매 종료 | 63/70 | `abaddfebca47c44c1595ff7f2530d56cedd55e220464c0ef99c93d1a0f14daae` | 2026-12-21 16:03 KST |
+| prod | [`01M79P353EWT14H3AQRW57G5R4`](prod/01M79P353EWT14H3AQRW57G5R4/final/) | 사전예약 이벤트팩 | 판매 종료 | 95/100 | `4784f926b5104932b78b8bee90cb441b3f64f06c085ac079f43609ecae0708c3` | 2026-12-21 16:03 KST |
 | dev | [`01M74DE1W3P1T9F5DZ2AG03ASA`](dev/01M74DE1W3P1T9F5DZ2AG03ASA/full/) | CARD NOVA 드롭팩 · PSA 10 먼치 이브이 | 완판 종료 | 10/10 | `54a603476d425eb950fcdd2214d7ebacefb0f75c296dae3f81f42180bbc8e0b6` | 2026-12-10 18:33 KST |
 | dev | [`01M77RPKVH95DWV56QVYYT42X0`](dev/01M77RPKVH95DWV56QVYYT42X0/full/) | Michael Jordan 드롭팩 · 5구 | 완판 종료 | 5/5 | `e63c961535b0424acef3f9f30282edc0ff0c7ee8da633e6400332f4d062d689f` | 2026-12-10 18:33 KST |
 | dev | [`01M78H7V9W19ZTS89ND5MZEHDG`](dev/01M78H7V9W19ZTS89ND5MZEHDG/full/) | PSA 10 회색 펠트 모자 피카츄 드랍 | 완판 종료 | 10/10 | `2c933c1f390340038b8cc14dd40d261e0618835eb9dea5bc694874c22c958c00` | 2026-12-10 18:33 KST |
