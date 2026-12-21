@@ -1,0 +1,35 @@
+{
+  "source": "round.json",
+  "log_public_key": "cTIpgTEfgIjXnei8krMJv24IH8bS6Tun49WP3OMje3k",
+  "checkpoint": {
+    "checkpoint": {
+      "environment": "production",
+      "issued_at_unix_ms": 1796291404306,
+      "log_key_id": "da47a4d1d3b55486",
+      "origin": "topload-oripa-blind-production",
+      "protocol": "topload/oripa/v2",
+      "root_hash": "df28608e8733d58e8cc2e821a91c8155833de6cffad31a6f9fd5fd62525baaba",
+      "tree_size": 930
+    },
+    "signature": "IuwiN3R-cEJJZQmkS2brgHAvC4QW3oU4Qa_MyY45Yd-4cRBOgq9PQV3lrXyVZ9iTgiXgbAqcJqOi0hr1XVBRBQ",
+    "timestamp": {
+      "kind": "sigstore-tsa-v1",
+      "value": "MIIE1wYJKoZIhvcNAQcCoIIEyDCCBMQCAQMxDTALBglghkgBZQMEAgEwgbgGCyqGSIb3DQEJEAEEoIGoBIGlMIGiAgEBBgkrBgEEAYO_MAIwMTANBglghkgBZQMEAgEFAAQgCqJLoIKjmF373Hu7-GtCkRQmDGoFRNUk4z3Tp30Uze8CFQDj4jN8t40ZBZ_2SMR_-4qJ8Oh3vBgPMjAyNjEyMDMwOTUwMDRaMAMCAQGgMqQwMC4xFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEVMBMGA1UEAxMMc2lnc3RvcmUtdHNhoIICFDCCAhAwggGWoAMCAQICFDoTVC8MkGHuvMFDL8uKjosqI4sMMAoGCCqGSM49BAMDMDkxFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEgMB4GA1UEAxMXc2lnc3RvcmUtdHNhLXNlbGZzaWduZWQwHhcNMjUwNDA4MDY1OTQzWhcNMzUwNDA2MDY1OTQzWjAuMRUwEwYDVQQKEwxzaWdzdG9yZS5kZXYxFTATBgNVBAMTDHNpZ3N0b3JlLXRzYTB2MBAGByqGSM49AgEGBSuBBAAiA2IABOK2tmfISjYoNk_ZBYwgE6Bht9I5MvlkL9wcy_pir4dUijUf1MLsLHzQoOLK8qGAHfBOorKL1QNzOGqDXZvUA4udGfJ0xMr6oHwz7UyMFyLX4lvwBX9Ve7sJG5AKI9McXKNqMGgwDgYDVR0PAQH_BAQDAgeAMB0GA1UdDgQWBBSJ_XlDh8_QZUbDAkbHLHNbfbTrAzAfBgNVHSMEGDAWgBSY7AHvf7tR_9SVHm-KiJhTB4nOvzAWBgNVHSUBAf8EDDAKBggrBgEFBQcDCDAKBggqhkjOPQQDAwNoADBlAjA7abFf-imjtKshf1DLF9mklFykBXaBk6bUBnNH7atXLLpRzxhunbJsjDXdyQfhtxECMQDmo7wXI6SZim-Db_tk2qI_FHOfm-ooehVwgiq2kqrqXtO86rMDHFyU3tXBMbx775cxggHbMIIB1wIBATBRMDkxFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEgMB4GA1UEAxMXc2lnc3RvcmUtdHNhLXNlbGZzaWduZWQCFDoTVC8MkGHuvMFDL8uKjosqI4sMMAsGCWCGSAFlAwQCAaCB_DAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwMzA5NTAwNFowLwYJKoZIhvcNAQkEMSIEILAYn7E-FJtlYSxDPGjNKpfzaugyaASS0SIY9ej0V3IsMIGOBgsqhkiG9w0BCRACLzF_MH0wezB5BCCF-Se8B6tiysO0Q1bBDvyBssaIP9p6uebYcNnROs0FtzBVMD2kOzA5MRUwEwYDVQQKEwxzaWdzdG9yZS5kZXYxIDAeBgNVBAMTF3NpZ3N0b3JlLXRzYS1zZWxmc2lnbmVkAhQ6E1QvDJBh7rzBQy_Lio6LKiOLDDAKBggqhkjOPQQDAgRnMGUCMQDQegUnjHXrmfYW1rdRP_RWAMevZodQYGv7ragFzXg60aRv-HyZmedQR6j5uYaViAsCMEfPYqzmX3f2QwkXcZS_N8PX1YRbkfpqmHaEJOR_FGorrJTL-W_UXDKr9n_MhuOxEw"
+    },
+    "witness_cosignatures": [
+      {
+        "signature": "EW9stiz-zoc4OGbFkg1IyyVMZ3ujQfErhcOnVEfo1lYZMBSQnuhQ_nrKDTsTZaFBWwd7wN05tYuO1V9G-b4uDQ",
+        "witness_id": "prod-witness"
+      }
+    ]
+  },
+  "witnesses": {
+    "members": [
+      {
+        "witness_id": "prod-witness",
+        "public_key": "cf11a1a41177617e5ac29d90764c3b687b4ab279707f87af8bbc51bc7c079c57"
+      }
+    ],
+    "threshold": 1
+  }
+}

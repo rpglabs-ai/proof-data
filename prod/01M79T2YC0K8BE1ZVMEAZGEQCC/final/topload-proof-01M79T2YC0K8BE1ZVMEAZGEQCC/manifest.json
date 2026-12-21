@@ -1,0 +1,111 @@
+{
+  "schema": "topload-proof-manifest/v1",
+  "release_id": "01M79T2YC0K8BE1ZVMEAZGEQCC",
+  "files": [
+    {
+      "path": "round.json",
+      "sha256": "1159e239be53bd526fb1e92ed21a50c8456fcae6b5a9f0f7c75e02c10315f0e3",
+      "size": 117623
+    },
+    {
+      "path": "api.json",
+      "sha256": "6443e3fcea664ec4ebce235c2435babd1782c497a4ffc74d6a8345bbe759cef5",
+      "size": 4604213
+    },
+    {
+      "path": "anchors.json",
+      "sha256": "c21197949d3f11a475448bde53431ff47ac20d8fd80cf288411518265bb062ac",
+      "size": 13593
+    },
+    {
+      "path": "log-state-53.json",
+      "sha256": "4c139dfa388ba092d65d81fb34dd2ba3a89507fb7482a2433c26be9fcdebd367",
+      "size": 2709
+    },
+    {
+      "path": "log-state-98.json",
+      "sha256": "fecea7bfad1f500a8f24e9c3eef2db31ec9925875efdb47bc7edf21ee3800327",
+      "size": 2707
+    },
+    {
+      "path": "external/drand-info.json",
+      "sha256": "3e690bc527c8a4e78232bc06b5a3cff057c51c68f51b208a1a21b2abd6d6b194",
+      "size": 472
+    },
+    {
+      "path": "external/drand-beacon.json",
+      "sha256": "039b66b9f6cb56ecb2fc36aa9e90a88a84b10bd8ab2d16e5ed7fd0f69df74f4d",
+      "size": 209
+    },
+    {
+      "path": "external/rekor-precommit.json",
+      "sha256": "a80b079378ecc1406528ad9538432d47f67066f7dec25226010f36bb5b3a92e9",
+      "size": 3644
+    },
+    {
+      "path": "external/rekor-finalized.json",
+      "sha256": "9be076c8a7b56c78434e17157c8ba3388a2da0127c06370dc82522d2f84c7b49",
+      "size": 3644
+    },
+    {
+      "path": "external/status.json",
+      "sha256": "b7444de021d8ce175d8e3dcdbf016b7c725f196262438e01a0ba96d5f176b1c9",
+      "size": 1385
+    },
+    {
+      "path": "seal-evidence.json",
+      "sha256": "e2c4f3abc5d26bebccd4151fcceb58df4c8c03d69f5ec7ddd06d30455fb3d593",
+      "size": 1272
+    },
+    {
+      "path": "round-checkpoint-tsa.der",
+      "sha256": "7b03019af2d3ef9e2e5c14ef243e49aa453cdf81b30522bd5a935e45dca1e9df",
+      "size": 1243
+    },
+    {
+      "path": "precommit-checkpoint-tsa.der",
+      "sha256": "198d19ced7d83e86dfcea224a333ed234d988f5acd1dcefd5fdc1050f535e7de",
+      "size": 1243
+    },
+    {
+      "path": "sigstore-tsa-chain.pem",
+      "sha256": "16a57780dbc92f75ba62ff6cd740f7a6d11c458f985e75cf879d07681928d421",
+      "size": 1519
+    },
+    {
+      "path": "audit.json",
+      "sha256": "9c53779e88160a311c48caf69ee91ef93e2a1bacfc8b2a9a2b03122eee774a05",
+      "size": 161959
+    },
+    {
+      "path": "audit-page-1.json",
+      "sha256": "b24c653674c254f069b5efbe947eaf2c4c9de4564b8c438ddd6c1ece0ea8a76b",
+      "size": 182819
+    },
+    {
+      "path": "verify.py",
+      "sha256": "bd763f8719232c1728bec3ad5d56570498030945d9c1a24acaea19f12b3a7972",
+      "size": 67289
+    },
+    {
+      "path": "topload_crypto.py",
+      "sha256": "381d18b9e8eb1a856096bd0707613bb395fd3dedc835a7e236064f6035e3c89f",
+      "size": 50036
+    },
+    {
+      "path": "VERIFY.md",
+      "sha256": "06e4e154834dba2813c8c3f34fad64ea70843b180b821a872e4f0045de241f1b",
+      "size": 19393
+    },
+    {
+      "path": "trust-sources.json",
+      "sha256": "d3d7a5f44f54840af8c03a9f6a6612207181db40b1f905d6613ad52508370a2c",
+      "size": 5962
+    },
+    {
+      "path": "trust/sigstore-trusted_root.json",
+      "sha256": "6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66",
+      "size": 6787
+    }
+  ]
+}
