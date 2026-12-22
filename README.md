@@ -4,7 +4,7 @@ TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명
 
 `final/`은 판매가 끝나고 감사까지 끝난 회차의 최종본입니다. 판매 뒤 공개되는 재섞기 자료가 들어 있어 전체 검증이 됩니다. 판매 중에 올린 `full/` 사본은 이미 알려진 주소라 지우지 않고 그대로 둡니다. 한 회차에 `final/`이 있으면 그 회차의 최종본은 `final/`입니다.
 
-2026-12-21부터 새 회차는 판매 중에는 올리지 않고, 감사가 끝난 뒤 `final/`에 한 번만 올립니다.
+2026-12-22부터 새 회차는 판매 중에도 그 시점 사본을 `full/`에 한 번 올리고, 감사가 끝나면 최종본을 `final/`에 올립니다. 판매 중 사본에는 판매가 끝나야 공개되는 재섞기 자료가 없어서, 그 항목은 판매가 끝난 뒤 `final/`로 확인합니다.
 
 ## 전체 회차
 
@@ -31,6 +31,7 @@ TOPLOAD 탑팩 회차의 공개 증명 묶음입니다. 증명 화면의 "증명
 | prod | [`01M8DR5N7B6T8S48DYW2BS1596`](prod/01M8DR5N7B6T8S48DYW2BS1596/final/) | 카드까는랭킹형 × TOPLOAD 무료 탑팩 | 완판 종료 | 70/70 | `9624b3610022f75c46525bb0ccb2d2572fef67e0401ab6d1fa75e98b51ca77c5` | 2026-12-21 16:03 KST |
 | prod | [`01M8X8HTP2HPX0MD7J8KPD8RWW`](prod/01M8X8HTP2HPX0MD7J8KPD8RWW/final/) | 카드까는랭킹형 2차 무료 리밋팩 70구 | 판매 종료 | 63/70 | `abaddfebca47c44c1595ff7f2530d56cedd55e220464c0ef99c93d1a0f14daae` | 2026-12-21 16:03 KST |
 | prod | [`01M79P353EWT14H3AQRW57G5R4`](prod/01M79P353EWT14H3AQRW57G5R4/final/) | 사전예약 이벤트팩 | 판매 종료 | 95/100 | `4784f926b5104932b78b8bee90cb441b3f64f06c085ac079f43609ecae0708c3` | 2026-12-21 16:03 KST |
+| prod | [`01M9D1AK4XTYP17P3K0TN3FE1C`](prod/01M9D1AK4XTYP17P3K0TN3FE1C/full/) | 5분의 1 귀엽노바 | 판매 중 | 128/300 | `8915974c854f681d7fdef37b7c4f0e3cf6be22d50008204e3bc80b3aed4a60ef` | 2026-12-22 17:17 KST |
 | dev | [`01M74DE1W3P1T9F5DZ2AG03ASA`](dev/01M74DE1W3P1T9F5DZ2AG03ASA/full/) | CARD NOVA 드롭팩 · PSA 10 먼치 이브이 | 완판 종료 | 10/10 | `54a603476d425eb950fcdd2214d7ebacefb0f75c296dae3f81f42180bbc8e0b6` | 2026-12-10 18:33 KST |
 | dev | [`01M77RPKVH95DWV56QVYYT42X0`](dev/01M77RPKVH95DWV56QVYYT42X0/full/) | Michael Jordan 드롭팩 · 5구 | 완판 종료 | 5/5 | `e63c961535b0424acef3f9f30282edc0ff0c7ee8da633e6400332f4d062d689f` | 2026-12-10 18:33 KST |
 | dev | [`01M78H7V9W19ZTS89ND5MZEHDG`](dev/01M78H7V9W19ZTS89ND5MZEHDG/full/) | PSA 10 회색 펠트 모자 피카츄 드랍 | 완판 종료 | 10/10 | `2c933c1f390340038b8cc14dd40d261e0618835eb9dea5bc694874c22c958c00` | 2026-12-10 18:33 KST |
