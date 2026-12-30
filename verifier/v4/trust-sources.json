@@ -1,0 +1,123 @@
+{
+  "schema": "topload-proof-trust-sources/v1",
+  "note": "verify.py는 아래 값을 코드에 고정해 두고 묶음 안의 파일과 비교한다. 묶음 안 키만으로는 독립 신뢰가 되지 않는다. 각 값을 source_url의 공식 자료나 이미 알고 있는 값과 직접 대조한다.",
+  "drand_quicknet": {
+    "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+    "public_key": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+    "period_seconds": 3,
+    "genesis_time": 1692803367,
+    "scheme": "bls-unchained-g1-rfc9380",
+    "beacon_id": "quicknet",
+    "source_urls": [
+      "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+      "https://docs.drand.love/docs/dev-guide/api-documentation/"
+    ],
+    "info_sha256_reference": "3e690bc527c8a4e78232bc06b5a3cff057c51c68f51b208a1a21b2abd6d6b194",
+    "info_sha256_reference_date": "2026-12-08"
+  },
+  "sigstore": {
+    "trusted_root_file": "trust/sigstore-trusted_root.json",
+    "trusted_root_sha256": "6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66",
+    "tuf_targets_version": 14,
+    "root_signing_commit": "e49f0191bb84f143d8ef42d217ffc413664a6f19",
+    "source_urls": [
+      "https://raw.githubusercontent.com/sigstore/root-signing/e49f0191bb84f143d8ef42d217ffc413664a6f19/targets/trusted_root.json",
+      "https://github.com/sigstore/root-signing/blob/main/metadata/targets.json"
+    ],
+    "rekor": {
+      "base_url": "https://rekor.sigstore.dev",
+      "log_id_sha256_of_public_key": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d"
+    },
+    "tsa": {
+      "uri": "https://timestamp.sigstore.dev/api/v1/timestamp",
+      "leaf_certificate_sha256": "85f927bc07ab62cac3b44356c10efc81b2c6883fda7ab9e6d870d9d13acd05b7",
+      "root_certificate_sha256": "2aca8fea5d3ce48b01cc77076293c280e6c23ffe44034757ee7833ca9f45d633"
+    }
+  },
+  "aws_nitro": {
+    "root_certificate_sha256": "641a0321a3e244efe456463195d606317ed7cdcc3c1756e09893f3c68f79bb5b",
+    "source_urls": [
+      "https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html",
+      "https://aws-nitro-enclaves.amazonaws.com/AWS_NitroEnclaves_Root-G1.zip"
+    ],
+    "pcrs": [
+      {
+        "environment": "production",
+        "kind": "aws-nitro",
+        "eif_commit": "ccac08041",
+        "pcr0": "a0bf7de4a31ce5c2ca78f3b24e57c633b3e726688b4edc841cec1519191289aead9546ec6ea06158e88cf6995fa3f213",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "2f457a9a59b1c30192c2d53cb5a9f0f39475d75286a33cc92b98850f44a6637abb63dc4ad73840b18f6991030310073e"
+      },
+      {
+        "environment": "production",
+        "kind": "aws-nitro",
+        "eif_commit": "c3be829a2",
+        "pcr0": "96f232377699657eae4b2b40c58efe151cfe6d7fa208b2d784bce67083ce26064c8a9234d97afe74f4c06ed595f8f03e",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "677a5875a01a40f4f9c7f3ec72cb43058378f41f4ae9e17339c5957199df68e693e3da796c098d8ff80998e23e85338a"
+      },
+      {
+        "environment": "production",
+        "kind": "aws-nitro",
+        "eif_commit": "8370bd8bd",
+        "pcr0": "902c40d57eebdc66d619c604069d1de09e7dc984a262d95d9002d3aed684465e3b7f7e304079317d203fe9caa9684ab9",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "0c456977e9e9dbe344fe6d4db0a307bd765a74a23522e71559585bbabf42d9ab6d7e233ba814bd266150b1d77942a001"
+      },
+      {
+        "environment": "production",
+        "kind": "aws-nitro",
+        "eif_commit": "a7bcc78c0d",
+        "pcr0": "f771d3b871e59a3b9be3dc16947e9a3a8abfd6dd387dd8edd7d5b7e9fb05d466e35d975bf01f9a7055b9093c8604bb37",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "bd19447403194e55f1cb2fcf19e7b416b3e981fb3e0320aa42d9e63d10206228fc10ac7b3b812107bc07eae05be64436"
+      },
+      {
+        "environment": "local",
+        "kind": "aws-nitro-sandbox",
+        "eif_commit": "09d517984",
+        "pcr0": "cb2a3c352ead5f648e61842cb808978457f9d3198d6ddf788f0eb7d695f7366d24aec915c8f168a0dea570e590c9182b",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "aeb364d40c91098087b083a641974f877cef5a57883b46be16a9b560ce05251f6558959e61f3baa238c7e4e9bc4bc2fb"
+      },
+      {
+        "environment": "local",
+        "kind": "aws-nitro-sandbox",
+        "eif_commit": "8176d3ba8",
+        "pcr0": "3bf1dac8c4879af06fd41952e307cb12855a192f274c417592e4ce586d646afebae64dd94bd3d570743c311bd5391624",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "94fc3db66bc644310b00249d96af0716f887d4a2e564d3739f03decf10d2facf6b5631ec4988b0bca5dfc52c676ac6cd"
+      },
+      {
+        "environment": "local",
+        "kind": "aws-nitro-sandbox",
+        "eif_commit": "c3be829a2",
+        "pcr0": "eb0ba0b049af4f118db2163ba4bd0fb967feba8d0071253d19e468dbc0bf6a5cbaeba9a5841a641c64935440afabb0a9",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "c055841f301b3a04cc99e2f344b676d1b4a5eec1508520d263a0d5cbc54a18905c20395754e7ed8843e36f94f7b33469"
+      },
+      {
+        "environment": "local",
+        "kind": "aws-nitro-sandbox",
+        "eif_commit": "8370bd8bd",
+        "pcr0": "d4b556ef8bec34e96c7d37134bd1ad8efc7bebfe1a177ffcd5c19fb346ebef610388c9303120f769417de7504cf36a7a",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "640f85d907f1c84d6f5377b874e3566c3a42aed3b5c6940d49ca277a0b720e6d09574fc2ffd64f413c9c5daf35109bbd"
+      },
+      {
+        "environment": "local",
+        "kind": "aws-nitro-sandbox",
+        "eif_commit": "a7bcc78c0d",
+        "pcr0": "76f113bec974a6cabdc312bdf00bfa3bd0944f10891142fc26a22850944c7d32651d94d7e03fa2a05e21ec6de3f706c9",
+        "pcr1": "3b4a7e1b5f13c5a1000b3ed32ef8995ee13e9876329f9bc72650b918329ef9cf4e2e4d1e1e37375dab0ba56ba0974d03",
+        "pcr2": "38007fedfdc71c3cad532d9f377b06734e10513b3279dd5b7d075fdf3497011bc0d9322d8131356c9291a226f646e134"
+      }
+    ],
+    "pcrs_source": "production은 ccac08041 빌드(2026-11-12부터 prod 금고)와 c3be829a2 빌드(다음 금고 교체 뒤 새 회차의 prod 금고), local은 09d517984 sandbox 빌드(2026-11-12부터 dev 금고)와 8176d3ba8 sandbox 빌드(2026-11-10 ~ 2026-11-12 dev 금고, 같은 커밋 재현 빌드 2회 일치), c3be829a2 sandbox 빌드(다음 금고 교체 뒤 새 회차의 dev 금고). 교체는 옛 금고를 두고 새 회차만 새 금고로 보내므로 회차의 측정값은 그 회차 판매 전 공개문이 정하고, 목록에는 추가만 한다. c3be829a2 두 빌드는 같은 커밋 재현 빌드 2회 일치. 8370bd8bd 두 빌드(prod, sandbox)는 그다음에 새로 세우는 금고의 것이고 같은 커밋 재현 빌드 2회 일치. 값은 deploy/oripa-blind-nitro/eif-inputs.lock의 재현 빌드 기록과 배포 때 재현 빌드 기록에서 왔다. environment는 확인서 claims.environment, kind는 확인서 kind 값이다."
+  },
+  "time_semantics": {
+    "tsa": "RFC 3161 시각 토큰(genTime + accuracy 상한)이 판매 시작 전 시각의 독립 증거다.",
+    "rekor_integrated_time": "Rekor v1 integratedTime은 Rekor가 서명한 기록 시각이지만 서명 대상 문서와 따로 독립 시각 기관이 보증한 값이 아니다. 판매 전 시각 판정에 쓰지 않고 참고로만 적는다."
+  }
+}
